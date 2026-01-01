@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIDAM KUKDE // SYSTEM_ARCHITECT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --acid: #d4ff00;
+            --void: #020202;
+            --danger: #ff003c;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--void);
+            color: #fff;
+            overflow-x: hidden;
+            cursor: none;
+            transition: background-color 0.5s ease;
+        }
+        body.emergency-mode {
+            --acid: var(--danger);
+            background-color: #1a0000;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        
+        /* HUD Grid */
+        .hud-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(212, 255, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(212, 255, 0, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .custom-cursor {
+            width: 10px; height: 10px;
+            background: var(--acid);
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease-out, background-color 0.3s;
+            box-shadow: 0 0 15px var(--acid);
+        }
+        .cursor-ring {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(212, 255, 0, 0.3);
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 50%;
+        }
+
+        /* Glitch Effect */
+        @keyframes glitch {
+            0% { clip: rect(44px, 9999px, 56px, 0); transform: skew(0.53deg); }
+            5% { clip: rect(32px, 9999px, 88px, 0); transform: skew(0.12deg); }
+            10% { clip: rect(78px, 9999px, 12px, 0); transform: skew(0.99deg); }
+            100% { clip: rect(0, 9999px, 0, 0); transform: skew(0deg); }
+        }
+        .glitch-active {
+            animation: glitch 0.3s infinite;
+        }
+
+        .terminal-overlay {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: var(--void); }
+        ::-webkit-scrollbar-thumb { background: var(--acid); }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 9999;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(212,255,0,0.02) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: fixed;
+            bottom: 100%;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3"
+  }
+}
+</script>
+</head>
+<body>
+    <div class="hud-grid" id="bg-grid"></div>
+    <div class="scanline"></div>
+    <div id="cursor" class="custom-cursor"></div>
+    <div id="cursor-ring" class="cursor-ring"></div>
+    <div id="root"></div>
+    <script>
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        const grid = document.getElementById('bg-grid');
+        
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            cursor.style.transform = `translate(${x}px, ${y}px)`;
+            ring.style.transform = `translate(${x - 15}px, ${y - 15}px)`;
+            
+            // Tilt grid
+            const moveX = (window.innerWidth / 2 - x) / 50;
+            const moveY = (window.innerHeight / 2 - y) / 50;
+            grid.style.transform = `perspective(1000px) rotateY(${moveX}deg) rotateX(${moveY}deg) scale(1.1)`;
+        });
+
+        // Easter Egg: Hidden Pixel
+        const pixel = document.createElement('div');
+        pixel.style.cssText = 'position:fixed;bottom:2px;right:2px;width:1px;height:1px;background:rgba(212,255,0,0.5);z-index:10001;cursor:pointer;';
+        pixel.onclick = () => document.body.classList.toggle('emergency-mode');
+        document.body.appendChild(pixel);
+    </script>
+</body>
+</html>
